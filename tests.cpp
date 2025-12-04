@@ -20,10 +20,15 @@ int main() {
                  "TSP_1000_randomDistance.txt"};
   string path = "./Graphs for HW 3/";
 
-  if (0) {
+  if (1) {
     t.reset();
     Graph G_euclid((path + Gs[0]).c_str());
     cout << Gs[0] << "\t" << t.elapsed() << " seconds" << endl;
+
+    TSP_Path tsp_path(TSP_Path::RAND, G_euclid);
+    TSP_Solver solver(TSP_Solver::ITER, 1e4);
+
+    solver.run_solver(tsp_path, "file test euclid", G_euclid);
   }
 
   if (0) {
