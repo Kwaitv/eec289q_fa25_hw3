@@ -1,38 +1,36 @@
-#include "util.hpp"
+#include "solver.hpp"
 
 // int argc, char **argv
-int main(){
+int main() {
   Timer t;
 
-  for (int i = 10; i < 1e5; i*=10) {
+  for (int i = 10; i < 1e5; i *= 10) {
     t.reset();
     Graph G(i);
-    //cout << "n: " << i << ", runtime: " << t.elapsed() << " seconds" << endl;
+    // cout << "n: " << i << ", runtime: " << t.elapsed() << " seconds" << endl;
 
-    if (i == 10 && DEBUG){
+    if (i == 10 && DEBUG) {
       TSP_Path path(G);
       TSP_Solver solver(TSP_Solver::ITER, 1e5);
       solver.run_solver(path, "test", G);
     }
   }
 
-  string Gs[] = {
-    "TSP_1000_euclidianDistance.txt",
-    "TSP_1000_randomDistance.txt"
-  };
+  string Gs[] = {"TSP_1000_euclidianDistance.txt",
+                 "TSP_1000_randomDistance.txt"};
   string path = "./Graphs for HW 3/";
 
-  if (0){
+  if (0) {
     t.reset();
     Graph G_euclid((path + Gs[0]).c_str());
-    cout <<  Gs[0] << "\t" << t.elapsed() << " seconds" << endl; 
+    cout << Gs[0] << "\t" << t.elapsed() << " seconds" << endl;
   }
-
 
   if (0) {
     t.reset();
     Graph G_random((path + Gs[1]).c_str());
-    cout << Gs[1] << "\t" << t.elapsed() << " seconds" << endl; t.reset();
+    cout << Gs[1] << "\t" << t.elapsed() << " seconds" << endl;
+    t.reset();
   }
 
   return 0;
