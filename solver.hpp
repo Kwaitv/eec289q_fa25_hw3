@@ -32,14 +32,19 @@ class Graph {
 };
 
 class TSP_Path {
+ private:
+  void mst_init();
+  void rand_init();
+
  public:
+  enum init_t { RAND, MST };
   int16_t length;
   int64_t cost;
   vector<int16_t> sequence;
   vector<int16_t> log;
 
-  TSP_Path(Graph& G);
-  TSP_Path(vector<int16_t>& init, Graph G);
+  TSP_Path(init_t init, const Graph& G);
+  TSP_Path(vector<int16_t>& init, const Graph& G);
   void serialize(const char* filename);
   void print_seq() const;
   int64_t actual_cost(const Graph& G);

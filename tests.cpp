@@ -10,7 +10,7 @@ int main() {
     // cout << "n: " << i << ", runtime: " << t.elapsed() << " seconds" << endl;
 
     if (i == 10 && DEBUG) {
-      TSP_Path path(G);
+      TSP_Path path(TSP_Path::RAND, G);
       TSP_Solver solver(TSP_Solver::ITER, 1e5);
       solver.run_solver(path, "test", G);
     }

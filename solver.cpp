@@ -1,6 +1,6 @@
 #include "solver.hpp"
 
-Graph::Graph(int16_t n) { // random init
+Graph::Graph(int16_t n) {  // random init
   size = n;
   base = 1e-2;
   adj_mat = vector<vector<int16_t>>(n, vector<int16_t>(n));
@@ -12,7 +12,7 @@ Graph::Graph(int16_t n) { // random init
   }
 }
 
-Graph::Graph(const char* filename) { // file init
+Graph::Graph(const char* filename) {  // file init
   ifstream graphfile(filename);
   string line;
 
@@ -47,35 +47,41 @@ void Graph::print_adj() const {
   }
 }
 
-TSP_Path::TSP_Path(Graph& G) { // random initializer
+TSP_Path::TSP_Path(init_t init, const Graph& G) {  // random initializer
   length = G.size;
   sequence = vector<int16_t>(length);
   log = vector<int16_t>();
 
+  switch (init) {
+    case MST:
+      mst_init();
+    case RAND:
+    default:
+      rand_init();
+  }
+
+  cost = actual_cost(G);
+}
+
+// TODO
+void TSP_Path::mst_init() {
+  for (size_t i = 0; i < sequence.size(); i++) sequence[i] = i;
+}
+
+void TSP_Path::rand_init() {
   for (size_t i = 0; i < sequence.size(); i++) sequence[i] = i;
 
   random_device rd;
   mt19937 g(rd());
   shuffle(sequence.begin(), sequence.end(), g);
-
-  cost = 0;
-  for (size_t i = 0; i < sequence.size() - 1; i++) {
-    pair<int16_t, int16_t> pair = sorted_pair(sequence[i], sequence[i + 1]);
-    cost += (int64_t)G.adj_mat[pair.first][pair.second];
-  }
-
-  {
-    pair<int16_t, int16_t> pair =
-        sorted_pair(sequence[0], sequence[length - 1]);
-    cost += (int64_t)G.adj_mat[pair.first][pair.second];
-  }
 }
 
 // initialize from initial vector (dubious on this)
-TSP_Path::TSP_Path(vector<int16_t>& init, Graph G) {
+TSP_Path::TSP_Path(vector<int16_t>& init, const Graph& G) {
   length = G.size;
   log = vector<int16_t>();
   sequence = init;
+  cost = actual_cost(G);
 }
 
 void TSP_Path::print_seq() const {
