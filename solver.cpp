@@ -1,7 +1,6 @@
 #include "solver.hpp"
 
-// Graph methods
-Graph::Graph(int16_t n) {
+Graph::Graph(int16_t n) { // random init
   size = n;
   base = 1e-2;
   adj_mat = vector<vector<int16_t>>(n, vector<int16_t>(n));
@@ -13,7 +12,7 @@ Graph::Graph(int16_t n) {
   }
 }
 
-Graph::Graph(const char* filename) {
+Graph::Graph(const char* filename) { // file init
   ifstream graphfile(filename);
   string line;
 
@@ -48,10 +47,7 @@ void Graph::print_adj() const {
   }
 }
 
-// TSP path methods
-
-// random initializer
-TSP_Path::TSP_Path(Graph& G) {
+TSP_Path::TSP_Path(Graph& G) { // random initializer
   length = G.size;
   sequence = vector<int16_t>(length);
   log = vector<int16_t>();
@@ -103,7 +99,6 @@ int64_t TSP_Path::actual_cost(const Graph& G) {
   return cost;
 }
 
-// TSP Solver methods
 TSP_Solver::TSP_Solver(Type s_type, int64_t val) {
   this->s_type = s_type;
   this->bound = val;

@@ -1,8 +1,10 @@
-EXE			= $(addprefix $(PREFIX)/, solver)
+EXE			= $(addprefix $(PREFIX)/, tests)
+EXE2		= $(addprefix $(PREFIX)/, tsp_solver)
 CC			= clang++
 
 SRCS		= $(wildcard $(SRCDIR)/*.cpp)
-OBJS		= $(patsubst $(SRCDIR)/%.cpp,$(PREFIX)/%.o,$(SRCS))
+OBJS		= $(patsubst $(SRCDIR)/%.cpp,$(PREFIX)/%.o,$(filter-out $(SRCDIR)/tsp_solver.cpp, $(SRCS)))
+OBJS2		= $(patsubst $(SRCDIR)/%.cpp,$(PREFIX)/%.o,$(filter-out $(SRCDIR)/tests.cpp, $(SRCS)))
 
 PREFIX	= bin
 SRCDIR	= .
@@ -15,7 +17,7 @@ LIBS		= -lm
 .PHONY: clean default
 
 
-default: $(EXE)
+default: $(EXE) $(EXE2)
 	$(EXE)
 
 $(PREFIX):
@@ -30,6 +32,8 @@ $(PREFIX)/%.o: 	$(SRCDIR)/%.cpp $(SRCDIR)/%.hpp | $(PREFIX)
 $(EXE):	$(OBJS) $(PREFIX)
 	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LIBS)
 
+$(EXE2): $(OBJS2) $(PREFIX)
+	$(CC) $(CFLAGS) -o $@ $(OBJS2) $(LIBS)
 
 clean:
 	rm -rf $(PREFIX)
