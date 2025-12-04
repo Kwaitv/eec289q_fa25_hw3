@@ -33,7 +33,7 @@ Graph::Graph(const char* filename) {  // file init
                 v2 = atoi(line.substr(line.find_first_of(" ") + 1).c_str()),
                 weight = base *
                          atof(line.substr(line.find_last_of(" ") + 1).c_str());
-        adj_mat[v2-1][v1-1] = weight;
+        adj_mat[v2 - 1][v1 - 1] = weight;
       } break;
     }
     line_ct++;
