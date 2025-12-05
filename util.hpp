@@ -5,8 +5,6 @@
 #include <chrono>
 #include <utility>
 
-#define PID 924228706
-
 using namespace std;
 
 class Timer {
@@ -20,7 +18,7 @@ class Timer {
   double elapsed() const;
 };
 
-float cooling(int64_t t, float init);
+float cooling(float t);
 
 pair<int16_t, int16_t> sorted_pair(int16_t a, int16_t b);
 

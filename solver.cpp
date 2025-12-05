@@ -23,7 +23,7 @@ Graph::Graph(const char* filename) {  // file init
         size = atoi(line.c_str());
         adj_mat = vector<vector<int16_t>>(size, vector<int16_t>(size));
         break;
-      case 1:  // no-op on columns
+      case 1:  // noop on columns
         break;
       case 2:  // special case to get precision of weights
         base = pown(10, line.length() - line.find_first_of('.') - 1);
@@ -54,7 +54,7 @@ TSP_Path::TSP_Path(init_t init, const Graph& G) {  // random initializer
 
   switch (init) {
     case MST:
-      mst_init();
+    case NEARN:
     case RAND:
     default:
       rand_init();
@@ -66,6 +66,14 @@ TSP_Path::TSP_Path(init_t init, const Graph& G) {  // random initializer
 // TODO
 void TSP_Path::mst_init() {
   for (size_t i = 0; i < sequence.size(); i++) sequence[i] = i;
+}
+
+// TODO
+void TSP_Path::nn_init() {
+  set<int16_t> visited{};
+  vector<int16_t> neighbs(length);
+  for (size_t i = 0; i < sequence.size(); i++) {
+  }
 }
 
 void TSP_Path::rand_init() {
@@ -108,28 +116,36 @@ int64_t TSP_Path::actual_cost(const Graph& G) {
 TSP_Solver::TSP_Solver(Type s_type, int64_t val) {
   this->s_type = s_type;
   this->bound = val;
+  this->virt_bound = 1 << 20;
 }
 
-void TSP_Solver::run_solver(TSP_Path& path, const string& run_name,
-                            const Graph& G) {
-  cout << "Starting Solver run: " << run_name << endl;
-
-  path.print_seq();
-  cout << "initial path cost: " << path.cost << endl << endl;
-
-  // G.print_adj();
-
+void TSP_Solver::run_solver(TSP_Path& path, const Graph& G) {
   default_random_engine gen;
   uniform_int_distribution<int16_t> fp(0, G.size - 1);
+  uniform_real_distribution<float> entro(0, 1);
 
   enum IDX_CASES { NONE, FIRST, LAST2, LAST, ABORT };
 
-  for (int i = 0; i < bound; i++) {
+  // instantiate a timer
+  Timer t;
+
+  if (s_type == ITER) virt_bound = bound;
+
+  t.reset();
+
+  for (int i = 0; i < virt_bound; i++) {
     int16_t idx = fp(gen);
     IDX_CASES idx_c = (idx == 0)            ? FIRST
                       : (idx == G.size - 1) ? LAST
                       : (idx == G.size - 2) ? LAST2
                                             : NONE;
+
+    const int check = 15;
+    if (s_type == RUNTIME && i == 1 << check) virt_bound = (1 << (check + 2)) * (double) bound / t.elapsed();
+
+    if ((i & 0xfff) != 0) {
+      if (s_type == RUNTIME && t.elapsed() > bound) return;
+    }
 
     int64_t old_cost = path.cost;
 
@@ -183,14 +199,10 @@ void TSP_Solver::run_solver(TSP_Path& path, const string& run_name,
     }
 
     // mcmc check
-    /*
-    if (path.cost > old_cost && tempurature_check) {
-      accept
-    } else {
+    if (path.cost > old_cost && entro(gen) > cooling((float) i / (float) virt_bound)) {
       idx_c = ABORT;
       path.cost = old_cost;
     }
-    */
 
     // node swapping
     switch (idx_c) {
@@ -208,7 +220,4 @@ void TSP_Solver::run_solver(TSP_Path& path, const string& run_name,
       }
     }
   }
-
-  path.print_seq();
-  cout << "final path cost: " << path.cost << endl << endl;
 }

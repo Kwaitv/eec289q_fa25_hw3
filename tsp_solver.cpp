@@ -2,28 +2,24 @@
 
 #include "solver.hpp"
 
-string strip_path(const char* arg) {
-  string name = string(arg);
-  return name.substr(name.find_last_of("/") + 1);
-}
 
-string strip_ext(const char* arg) {
-  string name = string(arg);
-  return name.substr(0, name.find_last_of("."));
-}
+int main() {
+  string Gs[] = {"TSP_1000_euclidianDistance.txt",
+                 "TSP_1000_randomDistance.txt"};
+  string names[] = {"Euclid", "Random"};
+  string path = "./Graphs for HW 3/";
+  Timer t;
 
-int main(int argc, char** argv) {
-  if (argc < 2) {
-    std::cout << "usage: " << strip_path(argv[0])
-              << " [edge file] [optional output name]" << endl;
-    return 0;
+  for (int i = 0; i < 2; i++){
+    t.reset();
+    Graph G((path + Gs[i]).c_str());
+    TSP_Path path(TSP_Path::RAND, G);
+    TSP_Solver solver(TSP_Solver::RUNTIME, 10);
+    cout << "Starting Solver: " << names[i] << endl;
+    cout << "initial cost: " << (float) path.cost / (float) G.base << endl;
+    solver.run_solver(path, G);
+    cout << "runtime: " << t.elapsed() << " seconds" << endl;
+    cout << "final cost: " << (float) path.cost / (float) G.base << endl;
+    cout << "iterations: " << solver.virt_bound << endl << endl;
   }
-  string run_name =
-      string((argc > 2) ? argv[2] : strip_ext(strip_path(argv[1]).c_str()));
-
-  Graph G(argv[1]);
-  TSP_Path path(TSP_Path::RAND, G);
-  TSP_Solver solver(TSP_Solver::RUNTIME, 60);
-
-  solver.run_solver(path, run_name, G);
 }

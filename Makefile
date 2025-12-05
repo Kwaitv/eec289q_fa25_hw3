@@ -11,14 +11,14 @@ SRCDIR	= .
 
 DEBUG		= -g
 WARN		= -Wall -Wextra
-CFLAGS	= -I. $(DEBUG) $(WARN) -O2 -std=c++20
+CFLAGS	= -I. $(DEBUG) $(WARN) -O3 -std=c++20
 LIBS		= -lm
 
 .PHONY: clean default
 
 
 default: $(EXE) $(EXE2)
-	$(EXE)
+	$(EXE2)
 
 $(PREFIX):
 	mkdir -p $(PREFIX)

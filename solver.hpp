@@ -21,8 +21,11 @@
 using namespace std;
 
 class Graph {
+ private:
+  int64_t mst_cost(); // prim's alg
  public:
   int16_t size;
+  int64_t min_cost;
   float_t base;
   vector<vector<int16_t>> adj_mat;
 
@@ -35,9 +38,10 @@ class TSP_Path {
  private:
   void mst_init();
   void rand_init();
+  void nn_init();
 
  public:
-  enum init_t { RAND, MST };
+  enum init_t { RAND, MST, NEARN };
   int16_t length;
   int64_t cost;
   vector<int16_t> sequence;
@@ -55,10 +59,11 @@ class TSP_Solver {
   enum Type { ITER, RUNTIME };
 
   int64_t bound;
+  int64_t virt_bound;
   Type s_type;
 
   TSP_Solver(Type s_type, int64_t val);
-  void run_solver(TSP_Path& path, const string& run_name, const Graph& G);
+  void run_solver(TSP_Path& path, const Graph& G);
 };
 
 #endif

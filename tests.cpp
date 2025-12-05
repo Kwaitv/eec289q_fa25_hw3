@@ -9,10 +9,10 @@ int main() {
     Graph G(i);
     // cout << "n: " << i << ", runtime: " << t.elapsed() << " seconds" << endl;
 
-    if (i == 10 && DEBUG) {
+    if (i == 10 && 0) {
       TSP_Path path(TSP_Path::RAND, G);
       TSP_Solver solver(TSP_Solver::ITER, 1e5);
-      solver.run_solver(path, "test", G);
+      solver.run_solver(path, G);
     }
   }
 
@@ -26,9 +26,16 @@ int main() {
     cout << Gs[0] << "\t" << t.elapsed() << " seconds" << endl;
 
     TSP_Path tsp_path(TSP_Path::RAND, G_euclid);
-    TSP_Solver solver(TSP_Solver::ITER, 1e4);
 
-    solver.run_solver(tsp_path, "file test euclid", G_euclid);
+    //TSP_Solver solver(TSP_Solver::ITER, 1e4);
+    TSP_Solver solver(TSP_Solver::RUNTIME, 10);
+
+    t.reset();
+    solver.run_solver(tsp_path, G_euclid);
+    cout << "final cost: " << tsp_path.cost << " seconds" << endl;
+    cout << "runtime: " << t.elapsed() << " seconds" << endl;
+    cout << "iterations:" << solver.virt_bound << endl;
+    cout << "bound:" << solver.bound << endl;
   }
 
   if (0) {
