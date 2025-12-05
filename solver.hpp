@@ -36,9 +36,9 @@ class Graph {
 
 class TSP_Path {
  private:
-  void mst_init();
+  void mst_init(const Graph &G);
+  void nn_init(const Graph &G);
   void rand_init();
-  void nn_init();
 
  public:
   enum init_t { RAND, MST, NEARN };
@@ -52,6 +52,7 @@ class TSP_Path {
   void serialize(const char* filename);
   void print_seq() const;
   int64_t actual_cost(const Graph& G);
+  string to_string();
 };
 
 class TSP_Solver {

@@ -9,3 +9,5 @@ to build:
 ```
 make
 ```
+*Note that running make will both build the project and also run the solver on
+the files "TSP_1000_euclidianDistance.txt"  "TSP_1000_randomDistance.txt"

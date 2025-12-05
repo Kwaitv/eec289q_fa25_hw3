@@ -1,4 +1,8 @@
 #include "solver.hpp"
+#include "util.hpp"
+#include <algorithm>
+#include <limits>
+#include <sstream>
 
 Graph::Graph(int16_t n) {  // random init
   size = n;
@@ -49,34 +53,68 @@ void Graph::print_adj() const {
 
 TSP_Path::TSP_Path(init_t init, const Graph& G) {  // random initializer
   length = G.size;
-  sequence = vector<int16_t>(length);
   log = vector<int16_t>();
 
   switch (init) {
     case MST:
     case NEARN:
+      nn_init(G);
+      break;
     case RAND:
     default:
       rand_init();
+      break;
   }
 
   cost = actual_cost(G);
 }
 
-// TODO
-void TSP_Path::mst_init() {
-  for (size_t i = 0; i < sequence.size(); i++) sequence[i] = i;
+string TSP_Path::to_string(){
+  ostringstream out("");
+  out << sequence[0];
+  for (int i = 1; i < sequence.size(); i++){
+    out << ", " << sequence[i] ;
+  }
+  return out.str();
 }
 
-// TODO
-void TSP_Path::nn_init() {
-  set<int16_t> visited{};
-  vector<int16_t> neighbs(length);
-  for (size_t i = 0; i < sequence.size(); i++) {
+void TSP_Path::mst_init(const Graph &G) {
+  return;
+}
+
+void TSP_Path::nn_init(const Graph &G) {
+  vector<bool> visited(length, false);
+
+  int16_t curr_node = 0;
+  visited[curr_node] = true;
+
+  sequence.push_back(curr_node);
+  for (int i = 0; i < length - 1; i++){
+    int16_t nn = -1;
+    int16_t min_cost = numeric_limits<int16_t>::max();
+
+    for (int16_t neighb = 0; neighb < length; neighb++){
+      pair<int16_t, int16_t> coord = sorted_pair(curr_node, neighb);
+      if (!visited[neighb] && G.adj_mat[coord.first][coord.second] < min_cost) {
+        min_cost = G.adj_mat[coord.first][coord.second];
+        nn = neighb;
+      }
+    }
+
+    if (nn != -1){
+      curr_node = nn;
+      visited[curr_node] = true;
+      sequence.push_back(curr_node);
+    } else {
+      break;
+    }
   }
+
 }
 
 void TSP_Path::rand_init() {
+  sequence = vector<int16_t>(length);
+
   for (size_t i = 0; i < sequence.size(); i++) sequence[i] = i;
 
   random_device rd;
@@ -141,7 +179,7 @@ void TSP_Solver::run_solver(TSP_Path& path, const Graph& G) {
                                             : NONE;
 
     const int check = 15;
-    if (s_type == RUNTIME && i == 1 << check) virt_bound = (1 << (check + 2)) * (double) bound / t.elapsed();
+    if (s_type == RUNTIME && i == 1 << check) virt_bound = (1 << (check)) * (double) bound / t.elapsed();
 
     if ((i & 0xfff) != 0) {
       if (s_type == RUNTIME && t.elapsed() > bound) return;
@@ -199,9 +237,17 @@ void TSP_Solver::run_solver(TSP_Path& path, const Graph& G) {
     }
 
     // mcmc check
-    if (path.cost > old_cost && entro(gen) > cooling((float) i / (float) virt_bound)) {
-      idx_c = ABORT;
-      path.cost = old_cost;
+    int64_t delta = path.cost - old_cost;
+    if (delta > 0){
+      float prog = (float) i / (float) virt_bound;
+      float temp = cooling(prog);
+      float prob = exp( - delta / temp);
+      float rv = entro(gen);
+
+      if (rv > prob){
+        idx_c = ABORT;
+        path.cost = old_cost;
+      }
     }
 
     // node swapping
@@ -217,6 +263,7 @@ void TSP_Solver::run_solver(TSP_Path& path, const Graph& G) {
         int16_t temp = path.sequence[idx];
         path.sequence[idx] = path.sequence[idx + 1];
         path.sequence[idx + 1] = temp;
+        break;
       }
     }
   }
